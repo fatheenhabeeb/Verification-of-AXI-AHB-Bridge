@@ -49,12 +49,11 @@ constraint write_id_c{awid==wid; bid==wid;}
 
 constraint read_id_c{rid==arid;}
 
-/*constraint arburst_c{arburst inside {0,1,2};}
-
-constraint awburst_c{awburst inside {0,1,2};}*/
-
-constraint arburst_c{arburst == 1;}
-constraint awburst_c{awburst == 1;}
+// ORIGINAL: constraint arburst_c{arburst == 1;}
+// ORIGINAL: constraint awburst_c{awburst == 1;}
+// PROBLEM:  hard "== 1" makes randomize() with {arburst==0} (FIXED) or {arburst==2} (WRAP) fail
+constraint arburst_c{arburst inside {0,1,2}; soft arburst == 1;}   // FIX: INCR by default, overridable
+constraint awburst_c{awburst inside {0,1,2}; soft awburst == 1;}   // FIX
 
 constraint arsize_c{arsize inside {0,1,2,3};}
 

@@ -1,4 +1,3 @@
-
 #Makefile for UVM Testbench - SPI_Verification
 
 # SIMULATOR = Questa for Mentor's Questasim
@@ -21,6 +20,11 @@ VSIMBATCH1= -c -do  " log -r /* ;coverage save -onexit mem_cov1;run -all; exit"
 VSIMBATCH2= -c -do  " log -r /* ;coverage save -onexit mem_cov2;run -all; exit"
 VSIMBATCH3= -c -do  " log -r /* ;coverage save -onexit mem_cov3;run -all; exit"
 VSIMBATCH4= -c -do  " log -r /* ;coverage save -onexit mem_cov4;run -all; exit"
+# ORIGINAL: (only VSIMBATCH1..4 were defined)
+# PROBLEM:  run_test4/run_test5 use $(VSIMBATCH5)/$(VSIMBATCH6), which did not exist, so they
+#           expanded to nothing -> no "-c" -> vsim tried to open the GUI and failed on X11
+VSIMBATCH5= -c -do  " log -r /* ;coverage save -onexit mem_cov5;run -all; exit"
+VSIMBATCH6= -c -do  " log -r /* ;coverage save -onexit mem_cov6;run -all; exit"
 
 
 help:
@@ -57,6 +61,9 @@ view_wave1 : view_wave1_$(SIMULATOR)
 view_wave2 : view_wave2_$(SIMULATOR)
 view_wave3 : view_wave3_$(SIMULATOR)
 view_wave4 : view_wave4_$(SIMULATOR)
+# FIX: added view targets for the new tests
+view_wave5 : view_wave5_$(SIMULATOR)
+view_wave6 : view_wave6_$(SIMULATOR)
 regress : regress_$(SIMULATOR)
 report : report_$(SIMULATOR)
 cov : cov_$(SIMULATOR)
@@ -84,11 +91,11 @@ run_test3_Questa: clean sv_cmp
 	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH4)  -wlf wave_file4.wlf -l test4.log  -sv_seed random  work.top +UVM_TESTNAME=axi_incr_read_test
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov4
 
-run_test4_Questa: sv_cmp
+run_test4_Questa: clean sv_cmp
 	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH5)  -wlf wave_file5.wlf -l test5.log  -sv_seed random  work.top +UVM_TESTNAME=axi_fixed_read_test
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov5
 
-run_test5_Questa: sv_cmp
+run_test5_Questa: clean sv_cmp
 	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH6)  -wlf wave_file6.wlf -l test6.log  -sv_seed random  work.top +UVM_TESTNAME=axi_wrap_read_test
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov6
 
@@ -104,6 +111,14 @@ view_wave3_Questa:
 	
 view_wave4_Questa:
 	vsim -view wave_file4.wlf
+
+# FIX: added - waveform of run_test4 (axi_fixed_read_test)
+view_wave5_Questa:
+	vsim -view wave_file5.wlf
+
+# FIX: added - waveform of run_test5 (axi_wrap_read_test)
+view_wave6_Questa:
+	vsim -view wave_file6.wlf
 
 report_Questa:
 	vcover merge mem_cov mem_cov1 mem_cov2 mem_cov3 mem_cov4

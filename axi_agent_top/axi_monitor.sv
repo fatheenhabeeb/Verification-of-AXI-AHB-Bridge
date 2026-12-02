@@ -209,17 +209,28 @@ task read_data_channel(axi_xtn req3);
       //axi_read_data.temp_rdata =vif.axi_mon_cb.rdata;
       req4.rresp[i] = vif.axi_mon_cb.rresp;
       //	axi_read_data.temp_rdata=vif.axi_mon_cb.rdata;
-      if(i==(req4.rdata.size))
+      if(i==(req4.rdata.size-1))
         begin
           req4.rlast = vif.axi_mon_cb.rlast;
           a = vif.axi_mon_cb.rlast;
         end
+      // ORIGINAL: (nothing here)
+      // PROBLEM:  rlast was recorded but never checked, so the bridge raising rlast on the
+      //           wrong beat (seen in the waveform: beat 5 of 6) went unnoticed
+      else if(vif.axi_mon_cb.rlast === 1'b1)   // FIX: rlast must be 0 on every beat except the last
+        `uvm_error(get_type_name(), $sformatf("RLAST high early: on beat %0d of %0d (ARID=%0d)",
+                                              i, req4.rdata.size(), req4.arid))
       //@(vif.axi_mon_cb);   // ORIGINAL - not needed, next beat starts with its own @
   //`uvm_info(get_full_name(),$sformatf("from the axi_monitor - READ DATA CHANNEL \n %0s",req4.sprint()),UVM_LOW);
 
       //	axi_rd_mp.write(axi_rd);
     end
   //	axi_mp.write(req4);
+  // ORIGINAL: (nothing here - bit a was set but never used)
+  // PROBLEM:  a missing rlast on the final beat was never flagged
+  if(a !== 1'b1)   // FIX: rlast must be 1 on the last beat
+    `uvm_error(get_type_name(), $sformatf("RLAST not set on the last beat (beat %0d, ARID=%0d)",
+                                          req4.rdata.size()-1, req4.arid))
   `uvm_info(get_full_name(),$sformatf("from the axi_monitor - READ DATA CHANNEL \n %0s",req4.sprint()),UVM_LOW);
 endtask
 
