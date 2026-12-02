@@ -17,7 +17,7 @@ super.build_phase(phase);
 if(!uvm_config_db #(ahb_agent_config)::get(this,"","ahb_agent_config",a_cfg))
   `uvm_fatal(get_type_name(),"Cannot get agent_config")
 
-monh=ahb_monitor::type_id::create("monh",this);
+//monh=ahb_monitor::type_id::create("monh",this);
 
 if(a_cfg.is_active==UVM_ACTIVE)
 begin

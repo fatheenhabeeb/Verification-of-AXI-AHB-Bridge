@@ -91,4 +91,8 @@ begin
 run_test();
 end
 
+initial begin
+  $fsdbDumpvars(0, top);
+end
+
 endmodule

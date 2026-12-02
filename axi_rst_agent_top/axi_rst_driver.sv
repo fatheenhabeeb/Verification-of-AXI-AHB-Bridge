@@ -3,7 +3,7 @@ class axi_rst_driver extends uvm_driver #(axi_rst_xtn);
 `uvm_component_utils(axi_rst_driver)
 
 axi_rst_agent_config a_cfg;
-virtual axi_if.AXI_RST_DRV_MP.vif;
+virtual axi_rst_if.AXI_RST_DRV_MP vif;
 
 function new(string name="axi_rst_driver",uvm_component parent);
 super.new(name,parent);
@@ -22,7 +22,7 @@ function void connect_phase(uvm_phase phase);
   vif=a_cfg.vif;
 endfunction
 
-task run_phase(uvm_phase phase)l
+task run_phase(uvm_phase phase);
   super.run_phase(phase);
   forever
     begin
@@ -33,12 +33,14 @@ task run_phase(uvm_phase phase)l
 endtask
 
 task send_to_dut(axi_rst_xtn req);
+  // always pulse reset: low for 2 clocks, then release
+  vif.axi_rst_drv_cb.aresetn <= 1'b0;
   @(vif.axi_rst_drv_cb);
-  `uvm_info(get_full_name(),$sformatf("From axi reset driver \n %s",req.sprint()),UVM_LOW);
-
-  vif.axi_rst_drv_cb.aresetn<=req.aresetn;
+  @(vif.axi_rst_drv_cb);
+  vif.axi_rst_drv_cb.aresetn <= 1'b1;
   @(vif.axi_rst_drv_cb);
 
+  `uvm_info(get_full_name(),$sformatf("From axi reset driver @ %0t \n %0s",$time,req.sprint()),UVM_LOW)
 endtask
 
 

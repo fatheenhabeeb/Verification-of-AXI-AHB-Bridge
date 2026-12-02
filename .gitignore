@@ -1,0 +1,34 @@
+# ---------- VCS / Verdi outputs ----------
+sim/simv
+sim/simv.daidir/
+sim/csrc/
+sim/ucli.key
+sim/vc_hdrs.h
+sim/novas.*
+sim/verdiLog/
+sim/etch*
+sim/urgReport*/
+sim/*.vdb
+sim/*.fsdb
+sim/*.vpd
+sim/*.vcd
+
+# ---------- Questa outputs ----------
+sim/work/
+sim/transcript
+sim/modelsim.ini
+sim/*.wlf
+sim/mem_cov*
+sim/covhtmlreport/
+
+# ---------- logs (any simulator) ----------
+*.log
+
+# ---------- editor swap / backup files ----------
+*.swp
+*.swo
+*~
+
+# ---------- personal scratch files ----------
+**/trash
+**/trash.sv

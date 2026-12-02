@@ -6,6 +6,17 @@ function new(string name="ahb_sequence");
 super.new(name);
 endfunction
 
-endclass
 
+task body();
+forever
+  begin
+    req=ahb_xtn::type_id::create("req");
+
+    start_item(req);
+    assert(req.randomize() with {hresp == 0; resp == okay;});
+    finish_item(req);
+  end
+endtask
+
+endclass
 

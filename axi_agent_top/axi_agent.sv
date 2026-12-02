@@ -33,5 +33,4 @@ super.connect_phase(phase);
 drvh.seq_item_port.connect(seqrh.seq_item_export);
 endfunction
 
-hello
-endclass  f
+endclass  
