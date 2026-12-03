@@ -44,6 +44,8 @@ rand bit rvalid;
 bit rready;
 
 int delay_cycles;
+bit [63:0] temp_wdata;   // one write beat's data (wdata masked by wstrb), filled by monitor
+bit [63:0] temp_rdata;   // one read beat's data, filled by monitor
 
 constraint write_id_c{awid==wid; bid==wid;}
 

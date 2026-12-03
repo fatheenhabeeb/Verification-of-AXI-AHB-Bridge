@@ -127,8 +127,17 @@ task write_data_channel(axi_xtn req1);
       req1.wstrb[i] = vif.axi_mon_cb.wstrb;
       if(i==(req1.wdata.size-1))
         req1.wlast = vif.axi_mon_cb.wlast;
+
+      axi_wd.temp_wdata[7:0]   = vif.axi_mon_cb.wstrb[0]?vif.axi_mon_cb.wdata[7:0]  :8'b0;
+      axi_wd.temp_wdata[15:8]  = vif.axi_mon_cb.wstrb[1]?vif.axi_mon_cb.wdata[15:8] :8'b0;
+      axi_wd.temp_wdata[23:16] = vif.axi_mon_cb.wstrb[2]?vif.axi_mon_cb.wdata[23:16]:8'b0;
+      axi_wd.temp_wdata[31:24] = vif.axi_mon_cb.wstrb[3]?vif.axi_mon_cb.wdata[31:24]:8'b0;
+      axi_wd.temp_wdata[39:32] = vif.axi_mon_cb.wstrb[4]?vif.axi_mon_cb.wdata[39:32]:8'b0;
+      axi_wd.temp_wdata[47:40] = vif.axi_mon_cb.wstrb[5]?vif.axi_mon_cb.wdata[47:40]:8'b0;
+      axi_wd.temp_wdata[55:48] = vif.axi_mon_cb.wstrb[6]?vif.axi_mon_cb.wdata[55:48]:8'b0;
+      axi_wd.temp_wdata[63:56] = vif.axi_mon_cb.wstrb[7]?vif.axi_mon_cb.wdata[63:56]:8'b0;
       //@(vif.axi_mon_cb);   // ORIGINAL - not needed, next beat starts with its own @
-      //	axi_wd_mp.write(axi_wd);
+      axi_wd_mp.write(axi_wd);
     end
 //	`uvm_info(get_full_name(),$sformatf("from the axi_monitor - WR_DATA_CHANNEL \n %0s",req1.sprint()),UVM_LOW);
 
@@ -201,14 +210,18 @@ task read_data_channel(axi_xtn req3);
       //wait((vif.axi_mon_cb.rvalid)&&(vif.axi_mon_cb.rready))   // ORIGINAL
       @(vif.axi_mon_cb);                                                                   // FIX
       while(!((vif.axi_mon_cb.rvalid===1)&&(vif.axi_mon_cb.rready===1))) @(vif.axi_mon_cb);   // FIX: === so X doesn't count
-      //axi_read_data = axi_xtn::type_id::create("axi_read_data");
+      // ORIGINAL: //axi_read_data = axi_xtn::type_id::create("axi_read_data");
+      // PROBLEM:  per-beat read object was never created, and your handle is called axi_rd
+      axi_rd = axi_xtn::type_id::create("axi_rd");   // FIX: new object every beat
       req4.rid = vif.axi_mon_cb.rid;
       req4.rvalid = vif.axi_mon_cb.rvalid;
       req4.rready = vif.axi_mon_cb.rready;
       req4.rdata[i] = vif.axi_mon_cb.rdata;
-      //axi_read_data.temp_rdata =vif.axi_mon_cb.rdata;
+      // ORIGINAL: //axi_read_data.temp_rdata =vif.axi_mon_cb.rdata;
+      // PROBLEM:  temp_rdata never filled, so scoreboard would compare hrdata against 0
+      axi_rd.temp_rdata = vif.axi_mon_cb.rdata;   // FIX: this beat's read data (no strobe on reads)
       req4.rresp[i] = vif.axi_mon_cb.rresp;
-      //	axi_read_data.temp_rdata=vif.axi_mon_cb.rdata;
+      //	axi_read_data.temp_rdata=vif.axi_mon_cb.rdata;   // ORIGINAL - duplicate of the line above, left commented
       if(i==(req4.rdata.size-1))
         begin
           req4.rlast = vif.axi_mon_cb.rlast;
@@ -223,7 +236,9 @@ task read_data_channel(axi_xtn req3);
       //@(vif.axi_mon_cb);   // ORIGINAL - not needed, next beat starts with its own @
   //`uvm_info(get_full_name(),$sformatf("from the axi_monitor - READ DATA CHANNEL \n %0s",req4.sprint()),UVM_LOW);
 
-      //	axi_rd_mp.write(axi_rd);
+      // ORIGINAL: //	axi_rd_mp.write(axi_rd);
+      // PROBLEM:  read beats never reached the scoreboard
+      axi_rd_mp.write(axi_rd);   // FIX: send each read beat to fifo_axi_rdata_h
     end
   //	axi_mp.write(req4);
   // ORIGINAL: (nothing here - bit a was set but never used)

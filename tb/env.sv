@@ -29,5 +29,26 @@ sbh=scoreboard::type_id::create("sbh",this);
 
 endfunction
 
+function void connect_phase(uvm_phase phase);
+  super.connect_phase(phase);
+  foreach(axih.agnth[i])
+    begin
+      axih.agnth[i].monh.axi_mp.connect(sbh.fifo_axi_h[i].analysis_export);
+
+      axih.agnth[i].monh.axi_wd_mp.connect(sbh.fifo_axi_wdata_h[i].analysis_export);
+
+      axih.agnth[i].monh.axi_rd_mp.connect(sbh.fifo_axi_rdata_h[i].analysis_export);
+    end
+  foreach(ahbh.agnth[i])
+    ahbh.agnth[i].monh.mp.connect(sbh.fifo_ahb_h[i].analysis_export);
+
+  foreach(axirh.agnth[i])
+    axirh.agnth[i].monh.axi_rst_mp.connect(sbh.fifo_axi_rst_h[i].analysis_export);
+
+  foreach(ahbrh.agnth[i])
+    ahbrh.agnth[i].monh.ahb_rst_mp.connect(sbh.fifo_ahb_rst_h[i].analysis_export);
+
+endfunction
+
 endclass
 

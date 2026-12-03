@@ -78,7 +78,7 @@ task run_phase(uvm_phase phase);
           req.hwdata = vif.ahb_mon_cb.hwdata;
           req.hready = vif.ahb_mon_cb.hready;   // FIX: response captured in its own data phase
           req.hresp  = vif.ahb_mon_cb.hresp;    // FIX
-          //mp.write(req);
+          mp.write(req);
         end
         else
           begin
@@ -89,7 +89,7 @@ task run_phase(uvm_phase phase);
             req.hrdata = vif.ahb_mon_cb.hrdata;
             req.hready = vif.ahb_mon_cb.hready;   // FIX: response captured in its own data phase
             req.hresp  = vif.ahb_mon_cb.hresp;    // FIX
-            //mp.write(req);
+            mp.write(req);
             end
           end
           `uvm_info(get_full_name(),$sformatf("Printing Transaction from ahb_slave_monitor \n %0s",req.sprint()),UVM_LOW);
