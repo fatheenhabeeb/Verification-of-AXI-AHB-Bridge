@@ -101,7 +101,11 @@ module axi2fifo(
 			write_finished <= 1'b1;
 		else if(wlast == 1'b1 && fifo_access == 1'b0)
 			write_finished <= 1'b1;
-		else if((wvalid == 1'b1)||(nstate==WRITE_WRAP))
+		// ORIGINAL: else if((wvalid == 1'b1)||(nstate==WRITE_WRAP))
+		// PROBLEM:  BUG D (Maven-inserted). Entering WRITE_WRAP clears write_finished even when no
+		//           write data is moving, so the WRAP state machine thinks a burst is in progress,
+		//           uses the wrong address source (awaddr_reg vs awaddr) and can stall/misaddress.
+		else if(wvalid == 1'b1)   // FIX: only real write data marks a write as "in progress" (GitHub original)
 			write_finished <= 1'b0;
 		else
 			write_finished <= write_finished;
@@ -179,7 +183,12 @@ module axi2fifo(
 			arlen_temp <= 8'b0;
 		else if(arlen_reg == arlen_temp && read_finished == 1'b0 && fifo_access == 1'b0)
 			arlen_temp <= 8'b0;
-		else if(arvalid == 1'b1 && arlen != arlen_temp && fifo_access == 1'b0 && read_finished == 1'b1)
+		// ORIGINAL: else if(arvalid == 1'b1 && arlen != arlen_temp && fifo_access == 1'b0 && read_finished == 1'b1)
+		// PROBLEM:  part of the BUG 1 fix. With the new arready, a read that arrives during a write
+		//           now (correctly) keeps arvalid high and WAITS. This line counted the first read
+		//           beat on arvalid alone, so it would keep counting every cycle while the read waits.
+		// FIX:      count the first beat only on a real address handshake (arvalid AND arready)
+		else if(arvalid == 1'b1 && arready == 1'b1 && arlen != arlen_temp)
 			arlen_temp <= arlen_temp + 1'b1;
 		else if(arlen_reg != arlen_temp && fifo_access == 1'b0 && read_finished == 1'b0)
 			arlen_temp <= arlen_temp + 1'b1;
@@ -199,7 +208,16 @@ module axi2fifo(
 			raddr_lower_bound <= raddr_lower_bound + (1'b1<<arsize_reg);
 
 
-	assign arready = (read_finished == 1'b0||fifo_access == 1'b1)?1'b0:1'b1;
+	// ORIGINAL: assign arready = (read_finished == 1'b0||fifo_access == 1'b1)?1'b0:1'b1;
+	// PROBLEM:  BUG 1 (original design). arready ignores the state machine: while the bridge is
+	//           busy with a WRITE it still says "ready", the read handshake completes, the master
+	//           drops arvalid, and the FSM (which only starts a read while arvalid is still high)
+	//           never processes it -> the read is lost.
+	// FIX:      only accept a read address in the cycle the FSM actually takes it,
+	//           i.e. when the next state is one of the READ states. (AXI allows ready to depend
+	//           on valid, so using nstate here is legal.)
+	assign arready = ((nstate == READ || nstate == READ_INCR || nstate == READ_WRAP) &&
+	                  read_finished == 1'b1 && fifo_access == 1'b0) ? 1'b1 : 1'b0;
 
 	//state machine
 	always@(posedge aclk or negedge aresetn)

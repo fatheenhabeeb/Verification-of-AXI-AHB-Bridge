@@ -61,12 +61,20 @@ module fifo_wrapper(
 	output					id_resp_fifo_empty
 );
 
+// ORIGINAL: every FIFO used .resetn(aresetn)
+// PROBLEM:  BUG 7 (original design). The FIFOs sit between two clock/reset domains (aclk and
+//           hclk), but hresetn was never used. Resetting only the AHB side (hresetn) left the
+//           FIFOs full of stale entries that the AHB controller would then send out.
+// FIX:      reset every FIFO when EITHER side is in reset.
+wire fifo_resetn;
+assign fifo_resetn = aresetn & hresetn;   // FIX
+
 //ahb to axi
 
 id_resp_fifo id_resp_fifo(
     .wclk(hclk),
     .rclk(aclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(ahb_id_resp),
     .write_en(id_resp_w_en),
     .read_en(id_resp_r_en),
@@ -78,7 +86,7 @@ id_resp_fifo id_resp_fifo(
 resp_fifo resp_fifo_mod(
     .wclk(hclk),
     .rclk(aclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(ahb_resp),
     .write_en(resp_w_en),
     .read_en(resp_r_en),
@@ -90,7 +98,7 @@ resp_fifo resp_fifo_mod(
 rdata_fifo rdata_fifo_mod(
     .wclk(hclk),
     .rclk(aclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(ahb_rdata),
     .write_en(rdata_w_en),
     .read_en(rdata_r_en),
@@ -105,7 +113,7 @@ rdata_fifo rdata_fifo_mod(
 size_fifo size_fifo_mod(
     .wclk(aclk),
     .rclk(hclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(axi_size),
     .write_en(size_w_en),
     .read_en(size_r_en),
@@ -117,7 +125,7 @@ size_fifo size_fifo_mod(
 id_send_fifo id_send_fifo_mod(
     .wclk(aclk),
     .rclk(hclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(axi_id),
     .write_en(id_send_w_en),
     .read_en(id_send_r_en),
@@ -129,7 +137,7 @@ id_send_fifo id_send_fifo_mod(
 write_fifo write_fifo_mod(
     .wclk(aclk),
     .rclk(hclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(axi_write),
     .write_en(state_w_en),
     .read_en(state_r_en),
@@ -141,7 +149,7 @@ write_fifo write_fifo_mod(
 data_fifo data_fifo_mod(
     .wclk(aclk),
     .rclk(hclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(axi_data),
     .write_en(data_w_en),
     .read_en(data_r_en),
@@ -153,7 +161,7 @@ data_fifo data_fifo_mod(
 addr_fifo addr_fifo_mod(
     .wclk(aclk),
     .rclk(hclk),
-    .resetn(aresetn),
+    .resetn(fifo_resetn),   // FIX: was aresetn
     .data_in(axi_addr),
     .write_en(addr_w_en),
     .read_en(addr_r_en),
