@@ -164,7 +164,7 @@ task write_response_channel(axi_xtn req1);
   //@(vif.axi_mon_cb);   // ORIGINAL - not needed
   `uvm_info(get_full_name(),$sformatf("from the axi_monitor - WRITE RESPONSE CHANNEL \n %0s",req2.sprint()),UVM_LOW);
 
-  //	axi_mp.write(req2);
+  	axi_mp.write(req2);
   //	req2.print();
 endtask
 
@@ -240,7 +240,7 @@ task read_data_channel(axi_xtn req3);
       // PROBLEM:  read beats never reached the scoreboard
       axi_rd_mp.write(axi_rd);   // FIX: send each read beat to fifo_axi_rdata_h
     end
-  //	axi_mp.write(req4);
+  	axi_mp.write(req4);
   // ORIGINAL: (nothing here - bit a was set but never used)
   // PROBLEM:  a missing rlast on the final beat was never flagged
   if(a !== 1'b1)   // FIX: rlast must be 1 on the last beat

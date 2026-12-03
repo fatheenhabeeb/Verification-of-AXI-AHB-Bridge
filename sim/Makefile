@@ -1,4 +1,6 @@
-#Makefile for UVM Testbench - SPI_Verification
+#Makefile for UVM Testbench - AXI to AHB Bridge Verification
+# ORIGINAL: #Makefile for UVM Testbench - SPI_Verification
+# PROBLEM:  header was left over from the SPI project
 
 # SIMULATOR = Questa for Mentor's Questasim
 # SIMULATOR = VCS for Synopsys's VCS
@@ -14,40 +16,55 @@ SVTB1= ../tb/top.sv
 INC = +incdir+../tb +incdir+../test +incdir+../axi_agent_top +incdir+../axi_rst_agent_top +incdir+../ahb_agent_top +incdir+../ahb_rst_agent_top
 
 SVTB2 = ../test/pkg.sv
-VSIMOPT= -vopt -voptargs=+acc 
-VSIMCOV= -coverage -sva 
+VSIMOPT= -vopt -voptargs=+acc
+VSIMCOV= -coverage -sva
+
+# ORIGINAL: VSIMBATCH1..6 only, numbered for the old test list (test, axi_test, ...)
+# PROBLEM:  not enough batch macros for 7 tests; numbering didn't match the tests you keep
+# FIX:      one macro per test, test N saves its coverage to mem_covN
 VSIMBATCH1= -c -do  " log -r /* ;coverage save -onexit mem_cov1;run -all; exit"
 VSIMBATCH2= -c -do  " log -r /* ;coverage save -onexit mem_cov2;run -all; exit"
 VSIMBATCH3= -c -do  " log -r /* ;coverage save -onexit mem_cov3;run -all; exit"
 VSIMBATCH4= -c -do  " log -r /* ;coverage save -onexit mem_cov4;run -all; exit"
-# ORIGINAL: (only VSIMBATCH1..4 were defined)
-# PROBLEM:  run_test4/run_test5 use $(VSIMBATCH5)/$(VSIMBATCH6), which did not exist, so they
-#           expanded to nothing -> no "-c" -> vsim tried to open the GUI and failed on X11
 VSIMBATCH5= -c -do  " log -r /* ;coverage save -onexit mem_cov5;run -all; exit"
 VSIMBATCH6= -c -do  " log -r /* ;coverage save -onexit mem_cov6;run -all; exit"
+VSIMBATCH7= -c -do  " log -r /* ;coverage save -onexit mem_cov7;run -all; exit"
 
+# Test list (run_testN / view_waveN / mem_covN all use the same N)
+#   1 = axi_incr_write_test
+#   2 = axi_incr_read_test
+#   3 = axi_fixed_write_test
+#   4 = axi_fixed_read_test
+#   5 = axi_wrap_write_test
+#   6 = axi_wrap_read_test
+#   7 = axi_write_read_test
 
 help:
-	@echo =============================================================================================================
-	@echo "! USAGE   	--  make target                  								!"
-	@echo "! clean   	=>  clean the earlier log and intermediate files.  						!"
-	@echo "! sv_cmp    	=>  Create library and compile the code.           						!"
-	@echo "! run_test	=>  clean, compile & run the simulation for ram_signle_adddr_test in batch mode.		!" 
-	@echo "! run_test1	=>  clean, compile & run the simulation for ram_ten_addr_test in batch mode.			!" 
-	@echo "! run_test2	=>  clean, compile & run the simulation for ram_odd_addr_test in batch mode.			!"
-	@echo "! run_test3	=>  clean, compile & run the simulation for ram_even_addr_test in batch mode.			!" 
-	@echo "! view_wave1 =>  To view the waveform of ram_signle_addr_test	    						!" 
-	@echo "! view_wave2 =>  To view the waveform of ram_ten_addr_test	    						!" 
-	@echo "! view_wave3 =>  To view the waveform of ram_odd_addr_test 	  						!" 
-	@echo "! view_wave4 =>  To view the waveform of ram_even_addr_test    							!" 
-	@echo "! regress    =>  clean, compile and run all testcases in batch mode.		    				!"
-	@echo "! report     =>  To merge coverage reports for all testcases and  convert to html format.			!"
-	@echo "! cov        =>  To open merged coverage report in html format.							!"
-	@echo ====================================================================================================================
+	@echo ==============================================================================
+	@echo "! USAGE  --  make target"
+	@echo "! clean       =>  clean the earlier log and intermediate files."
+	@echo "! sv_cmp      =>  create library and compile the code."
+	@echo "! run_test1   =>  clean, compile & run axi_incr_write_test in batch mode."
+	@echo "! run_test2   =>  clean, compile & run axi_incr_read_test in batch mode."
+	@echo "! run_test3   =>  clean, compile & run axi_fixed_write_test in batch mode."
+	@echo "! run_test4   =>  clean, compile & run axi_fixed_read_test in batch mode."
+	@echo "! run_test5   =>  clean, compile & run axi_wrap_write_test in batch mode."
+	@echo "! run_test6   =>  clean, compile & run axi_wrap_read_test in batch mode."
+	@echo "! run_test7   =>  clean, compile & run axi_write_read_test in batch mode."
+	@echo "! view_wave1  =>  waveform of axi_incr_write_test."
+	@echo "! view_wave2  =>  waveform of axi_incr_read_test."
+	@echo "! view_wave3  =>  waveform of axi_fixed_write_test."
+	@echo "! view_wave4  =>  waveform of axi_fixed_read_test."
+	@echo "! view_wave5  =>  waveform of axi_wrap_write_test."
+	@echo "! view_wave6  =>  waveform of axi_wrap_read_test."
+	@echo "! view_wave7  =>  waveform of axi_write_read_test."
+	@echo "! regress     =>  clean, compile ONCE, run all 7 tests, merge coverage, open report."
+	@echo "! report      =>  merge coverage of all tests and convert to html."
+	@echo "! cov         =>  open merged coverage report."
+	@echo ==============================================================================
 
 clean : clean_$(SIMULATOR)
 sv_cmp : sv_cmp_$(SIMULATOR)
-run_test : run_test_$(SIMULATOR)
 run_test1 : run_test1_$(SIMULATOR)
 run_test2 : run_test2_$(SIMULATOR)
 run_test3 : run_test3_$(SIMULATOR)
@@ -55,15 +72,13 @@ run_test4 : run_test4_$(SIMULATOR)
 run_test5 : run_test5_$(SIMULATOR)
 run_test6 : run_test6_$(SIMULATOR)
 run_test7 : run_test7_$(SIMULATOR)
-run_test8 : run_test8_$(SIMULATOR)
-run_test9 : run_test9_$(SIMULATOR)
 view_wave1 : view_wave1_$(SIMULATOR)
 view_wave2 : view_wave2_$(SIMULATOR)
 view_wave3 : view_wave3_$(SIMULATOR)
 view_wave4 : view_wave4_$(SIMULATOR)
-# FIX: added view targets for the new tests
 view_wave5 : view_wave5_$(SIMULATOR)
 view_wave6 : view_wave6_$(SIMULATOR)
+view_wave7 : view_wave7_$(SIMULATOR)
 regress : regress_$(SIMULATOR)
 report : report_$(SIMULATOR)
 cov : cov_$(SIMULATOR)
@@ -73,62 +88,91 @@ cov : cov_$(SIMULATOR)
 sv_cmp_Questa:
 	vlib $(work)
 	vmap work $(work)
-	vlog -work $(work) $(RTL) $(INC) $(SVTB2) $(SVTB1) 	
-	
-run_test_Questa: clean sv_cmp
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH1)  -wlf wave_file1.wlf -l test1.log  -sv_seed random  work.top +UVM_TESTNAME=test
+	vlog -work $(work) $(RTL) $(INC) $(SVTB2) $(SVTB1)
+
+# ORIGINAL: each run_testN_Questa did "clean sv_cmp" then vsim
+# PROBLEM:  clean deletes mem_cov* -> in a regression, each test wiped the previous tests'
+#           coverage, so the merge only ever saw the last test
+# FIX:      simN_Questa = ONLY simulate (no clean). run_testN = clean + compile + simN (for one test).
+#           regress = clean + compile once + sim1..sim7 + merge.
+#           The "-" before vsim lets make carry on to the next test even if one fails.
+
+sim1_Questa:
+	-vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH1)  -wlf wave_file1.wlf -l test1.log  -sv_seed random  work.top +UVM_TESTNAME=axi_incr_write_test
+
+sim2_Questa:
+	-vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH2)  -wlf wave_file2.wlf -l test2.log  -sv_seed random  work.top +UVM_TESTNAME=axi_incr_read_test
+
+sim3_Questa:
+	-vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH3)  -wlf wave_file3.wlf -l test3.log  -sv_seed random  work.top +UVM_TESTNAME=axi_fixed_write_test
+
+sim4_Questa:
+	-vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH4)  -wlf wave_file4.wlf -l test4.log  -sv_seed random  work.top +UVM_TESTNAME=axi_fixed_read_test
+
+sim5_Questa:
+	-vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH5)  -wlf wave_file5.wlf -l test5.log  -sv_seed random  work.top +UVM_TESTNAME=axi_wrap_write_test
+
+sim6_Questa:
+	-vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH6)  -wlf wave_file6.wlf -l test6.log  -sv_seed random  work.top +UVM_TESTNAME=axi_wrap_read_test
+
+sim7_Questa:
+	-vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH7)  -wlf wave_file7.wlf -l test7.log  -sv_seed random  work.top +UVM_TESTNAME=axi_write_read_test
+
+run_test1_Questa: clean_Questa sv_cmp_Questa sim1_Questa
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov1
-	
-run_test1_Questa: clean sv_cmp
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH2)  -wlf wave_file2.wlf -l test2.log  -sv_seed random  work.top +UVM_TESTNAME=axi_test
+
+run_test2_Questa: clean_Questa sv_cmp_Questa sim2_Questa
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov2
-	
-run_test2_Questa: sv_cmp
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH3)  -wlf wave_file3.wlf -l test3.log  -sv_seed random  work.top +UVM_TESTNAME=axi_incr_write_test
+
+run_test3_Questa: clean_Questa sv_cmp_Questa sim3_Questa
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov3
-	
-run_test3_Questa: clean sv_cmp
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH4)  -wlf wave_file4.wlf -l test4.log  -sv_seed random  work.top +UVM_TESTNAME=axi_incr_read_test
+
+run_test4_Questa: clean_Questa sv_cmp_Questa sim4_Questa
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov4
 
-run_test4_Questa: clean sv_cmp
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH5)  -wlf wave_file5.wlf -l test5.log  -sv_seed random  work.top +UVM_TESTNAME=axi_fixed_read_test
+run_test5_Questa: clean_Questa sv_cmp_Questa sim5_Questa
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov5
 
-run_test5_Questa: clean sv_cmp
-	vsim -cvgperinstance $(VSIMOPT) $(VSIMCOV) $(VSIMBATCH6)  -wlf wave_file6.wlf -l test6.log  -sv_seed random  work.top +UVM_TESTNAME=axi_wrap_read_test
+run_test6_Questa: clean_Questa sv_cmp_Questa sim6_Questa
 	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov6
 
+run_test7_Questa: clean_Questa sv_cmp_Questa sim7_Questa
+	vcover report  -cvg  -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov7
 
 view_wave1_Questa:
 	vsim -view wave_file1.wlf
-	
+
 view_wave2_Questa:
 	vsim -view wave_file2.wlf
-	
+
 view_wave3_Questa:
 	vsim -view wave_file3.wlf
-	
+
 view_wave4_Questa:
 	vsim -view wave_file4.wlf
 
-# FIX: added - waveform of run_test4 (axi_fixed_read_test)
 view_wave5_Questa:
 	vsim -view wave_file5.wlf
 
-# FIX: added - waveform of run_test5 (axi_wrap_read_test)
 view_wave6_Questa:
 	vsim -view wave_file6.wlf
 
+view_wave7_Questa:
+	vsim -view wave_file7.wlf
+
+# ORIGINAL: vcover merge mem_cov mem_cov1 mem_cov2 mem_cov3 mem_cov4
+# PROBLEM:  only merged 4 tests
 report_Questa:
-	vcover merge mem_cov mem_cov1 mem_cov2 mem_cov3 mem_cov4
+	vcover merge mem_cov mem_cov1 mem_cov2 mem_cov3 mem_cov4 mem_cov5 mem_cov6 mem_cov7
 	vcover report -cvg -details -nocompactcrossbins -codeAll -assert -directive -html mem_cov
 
-regress_Questa: clean_Questa run_test_Questa run_test1_Questa run_test2_Questa run_test3_Questa report_Questa cov_Questa
+# ORIGINAL: regress_Questa: clean_Questa run_test_Questa run_test1_Questa run_test2_Questa run_test3_Questa report_Questa cov_Questa
+# PROBLEM:  ran old tests, and each run_test re-cleaned (lost coverage) and re-compiled
+regress_Questa: clean_Questa sv_cmp_Questa sim1_Questa sim2_Questa sim3_Questa sim4_Questa sim5_Questa sim6_Questa sim7_Questa report_Questa cov_Questa
 
 cov_Questa:
 	firefox covhtmlreport/index.html&
-	
+
 clean_Questa:
 	rm -rf transcript* *log* fcover* covhtml* mem_cov* *.wlf modelsim.ini work
 	clear
@@ -139,69 +183,84 @@ clean_Questa:
 
 sv_cmp_VCS:
 	vcs -l vcs.log -timescale=1ns/1ps -sverilog -ntb_opts uvm -debug_access+all -full64 -kdb  -lca -P $(FSDB_PATH)/novas.tab $(FSDB_PATH)/pli.a $(RTL) $(INC) $(SVTB2) $(SVTB1)
-		      
-run_test_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave1.fsdb -cm_dir ./mem_cov1 +ntb_random_seed_automatic +UVM_TESTNAME=test
+
+# ORIGINAL: run_test2..9_VCS used SPI/RAM test names (cpol1_cpha0_lsb_test, ram_even_addr_test, ...)
+# PROBLEM:  those tests don't exist in this TB
+# FIX:      same 7 tests as Questa, same sim / run_test / regress split
+
+sim1_VCS:
+	-./simv -a vcs.log +fsdbfile+wave1.fsdb -cm_dir ./mem_cov1 +ntb_random_seed_automatic +UVM_TESTNAME=axi_incr_write_test
+
+sim2_VCS:
+	-./simv -a vcs.log +fsdbfile+wave2.fsdb -cm_dir ./mem_cov2 +ntb_random_seed_automatic +UVM_TESTNAME=axi_incr_read_test
+
+sim3_VCS:
+	-./simv -a vcs.log +fsdbfile+wave3.fsdb -cm_dir ./mem_cov3 +ntb_random_seed_automatic +UVM_TESTNAME=axi_fixed_write_test
+
+sim4_VCS:
+	-./simv -a vcs.log +fsdbfile+wave4.fsdb -cm_dir ./mem_cov4 +ntb_random_seed_automatic +UVM_TESTNAME=axi_fixed_read_test
+
+sim5_VCS:
+	-./simv -a vcs.log +fsdbfile+wave5.fsdb -cm_dir ./mem_cov5 +ntb_random_seed_automatic +UVM_TESTNAME=axi_wrap_write_test
+
+sim6_VCS:
+	-./simv -a vcs.log +fsdbfile+wave6.fsdb -cm_dir ./mem_cov6 +ntb_random_seed_automatic +UVM_TESTNAME=axi_wrap_read_test
+
+sim7_VCS:
+	-./simv -a vcs.log +fsdbfile+wave7.fsdb -cm_dir ./mem_cov7 +ntb_random_seed_automatic +UVM_TESTNAME=axi_write_read_test
+
+run_test1_VCS: clean_VCS sv_cmp_VCS sim1_VCS
 	urg -dir mem_cov1.vdb -format both -report urgReport1
-	
-run_test1_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave2.fsdb -cm_dir ./mem_cov2 +ntb_random_seed_automatic +UVM_TESTNAME=axi_test
+
+run_test2_VCS: clean_VCS sv_cmp_VCS sim2_VCS
 	urg -dir mem_cov2.vdb -format both -report urgReport2
-	
-run_test2_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave3.fsdb -cm_dir ./mem_cov3 +ntb_random_seed_automatic +UVM_TESTNAME=cpol1_cpha0_lsb_test 
+
+run_test3_VCS: clean_VCS sv_cmp_VCS sim3_VCS
 	urg -dir mem_cov3.vdb -format both -report urgReport3
-	
-run_test3_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave4.fsdb -cm_dir ./mem_cov4 +ntb_random_seed_automatic +UVM_TESTNAME=cpol1_cpha1_lsb_test 
+
+run_test4_VCS: clean_VCS sv_cmp_VCS sim4_VCS
 	urg -dir mem_cov4.vdb -format both -report urgReport4
-	
-run_test4_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave5.fsdb -cm_dir ./mem_cov5 +ntb_random_seed_automatic +UVM_TESTNAME=cpol0_cpha0_test
+
+run_test5_VCS: clean_VCS sv_cmp_VCS sim5_VCS
 	urg -dir mem_cov5.vdb -format both -report urgReport5
-	
-run_test5_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave6.fsdb -cm_dir ./mem_cov6 +ntb_random_seed_automatic +UVM_TESTNAME=cpol0_cpha1_test 
+
+run_test6_VCS: clean_VCS sv_cmp_VCS sim6_VCS
 	urg -dir mem_cov6.vdb -format both -report urgReport6
-	
-run_test6_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave7.fsdb -cm_dir ./mem_cov7 +ntb_random_seed_automatic +UVM_TESTNAME=cpol1_cpha0_test 
+
+run_test7_VCS: clean_VCS sv_cmp_VCS sim7_VCS
 	urg -dir mem_cov7.vdb -format both -report urgReport7
-	
-run_test7_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave8.fsdb -cm_dir ./mem_cov8 +ntb_random_seed_automatic +UVM_TESTNAME=cpol1_cpha1_test 
-	urg -dir mem_cov8.vdb -format both -report urgReport8
-	
-run_test8_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave9.fsdb -cm_dir ./mem_cov9 +ntb_random_seed_automatic +UVM_TESTNAME=ram_even_addr_test 
-	urg -dir mem_cov9.vdb -format both -report urgReport9
-	
-run_test9_VCS:	clean  sv_cmp_VCS
-	./simv -a vcs.log +fsdbfile+wave10.fsdb -cm_dir ./mem_cov10 +ntb_random_seed_automatic +UVM_TESTNAME=ram_even_addr_test 
-	urg -dir mem_cov10.vdb -format both -report urgReport10
-	
-view_wave1_VCS: 
+
+view_wave1_VCS:
 	verdi -ssf wave1.fsdb
-	
-view_wave2_VCS: 
+
+view_wave2_VCS:
 	verdi -ssf wave2.fsdb
 
-view_wave3_VCS: 
+view_wave3_VCS:
 	verdi -ssf wave3.fsdb
 
-view_wave4_VCS: 
-	verdi -ssf wave4.fsdb		
-	
-report_VCS:
-	urg -dir mem_cov1.vdb mem_cov2.vdb mem_cov3.vdb mem_cov4.vdb -dbname merged_dir/merged_test -format both -report urgReport
+view_wave4_VCS:
+	verdi -ssf wave4.fsdb
 
-regress_VCS: clean_VCS sv_cmp_VCS run_test_VCS run_test1_VCS run_test2_VCS run_test3_VCS report_VCS
+view_wave5_VCS:
+	verdi -ssf wave5.fsdb
+
+view_wave6_VCS:
+	verdi -ssf wave6.fsdb
+
+view_wave7_VCS:
+	verdi -ssf wave7.fsdb
+
+report_VCS:
+	urg -dir mem_cov1.vdb mem_cov2.vdb mem_cov3.vdb mem_cov4.vdb mem_cov5.vdb mem_cov6.vdb mem_cov7.vdb -dbname merged_dir/merged_test -format both -report urgReport
+
+regress_VCS: clean_VCS sv_cmp_VCS sim1_VCS sim2_VCS sim3_VCS sim4_VCS sim5_VCS sim6_VCS sim7_VCS report_VCS
 
 cov_VCS:
 	verdi -cov -covdir merged_dir.vdb
 
 clean_VCS:
-	rm -rf simv* csrc* *.tmp *.vpd *.vdb *.key *.log *hdrs.h urgReport* *.fsdb novas* verdi*
+	rm -rf simv* csrc* *.tmp *.vpd *.vdb *.key *.log *hdrs.h urgReport* *.fsdb novas* verdi* merged_dir*
 	clear
 
 # ----------------------------- END of Definitions for Synopsys's VCS Specific Targets -------------------------------#
